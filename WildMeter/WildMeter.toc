@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: WildMeter
+## Author: Uncle Bone
+## Notes: Configurable presentation for Blizzard's live damage meter in World of Warcraft Forever. Type /wm to open WildMeter.
+## Version: 0.1.0
+## SavedVariables: WildMeterDB
+WildMeter.lua

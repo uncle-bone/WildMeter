@@ -1,0 +1,60 @@
+name: Build and publish WildMeter release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "WildMeter/**"
+      - ".github/releases/v*.md"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wildmeter-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out WildMeter
+        uses: actions/checkout@v4
+
+      - name: Read release metadata
+        id: release
+        run: |
+          VERSION="$(sed -n 's/^## Version: //p' WildMeter/WildMeter.toc | head -n 1 | tr -d '\r')"
+          test -n "$VERSION"
+          TAG="v$VERSION"
+          test -f ".github/releases/$TAG.md"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Package WildMeter
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          mkdir -p dist/stage/WildMeter
+          cp -a WildMeter/. dist/stage/WildMeter/
+          sed -i 's/\r$//' dist/stage/WildMeter/WildMeter.toc
+          cd dist/stage
+          zip -qr "../WildMeter-$VERSION.zip" WildMeter
+          cd ../..
+          unzip -Z1 "dist/WildMeter-$VERSION.zip" | grep -qx 'WildMeter/WildMeter.toc'
+          unzip -Z1 "dist/WildMeter-$VERSION.zip" | grep -qx 'WildMeter/WildMeter.lua'
+          unzip -Z1 "dist/WildMeter-$VERSION.zip" | grep -qx 'WildMeter/THIRD-PARTY-NOTICE.md'
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dist/WildMeter-$VERSION.zip" --clobber
+          else
+            gh release create "$TAG" "dist/WildMeter-$VERSION.zip" --target "$GITHUB_SHA" --title "WildMeter $VERSION - Stable release" --notes-file ".github/releases/$TAG.md"
+          fi
