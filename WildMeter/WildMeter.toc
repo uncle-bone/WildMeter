@@ -2,7 +2,7 @@
 ## Title: WildMeter
 ## Author: Uncle Bone
 ## Notes: Live damage meter and threat meter for World of Warcraft Forever, built on Blizzard's damage meter API. Shows live data in combat. Type /wm for commands.
-## Version: 1.0.0
+## Version: 1.0.1
 ## SavedVariables: WildMeterDB
 ## IconTexture: Interface\Icons\Ability_Hunter_ResistanceIsFutile
 

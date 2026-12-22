@@ -1,8 +1,8 @@
 # WildMeter
 
-> **[Download WildMeter 1.0.0 - Latest Stable](https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip)** ([release notes](https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0))
+> **[Download WildMeter 1.0.1 - Latest Stable](https://github.com/uncle-bone/WildMeter/releases/download/v1.0.1/WildMeter-1.0.1.zip)** ([release notes](https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.1))
 
-**Latest stable release: WildMeter 1.0.0 for World of Warcraft Forever (interface 16001).** The package contains one install folder, `WildMeter`.
+**Latest stable release: WildMeter 1.0.1 for World of Warcraft Forever (interface 16001).** The package contains one install folder, `WildMeter`.
 
 WildMeter is a live damage meter and threat meter for World of Warcraft Forever (interface 16001). It uses Blizzard's damage meter API (`C_DamageMeter`) instead of the combat log, so it shows live data during combat instead of hiding it.
 
@@ -10,9 +10,9 @@ WildMeter is a live damage meter and threat meter for World of Warcraft Forever 
 
 Install the `WildMeter` folder from the ZIP into your `Interface/AddOns` folder. Do not install the ZIP file itself.
 
-Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0
+Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.1
 
-Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip
+Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.1/WildMeter-1.0.1.zip
 
 All releases: https://github.com/uncle-bone/WildMeter/releases
 
@@ -30,7 +30,7 @@ All releases: https://github.com/uncle-bone/WildMeter/releases
 
 ## Install
 
-1. Download `WildMeter-1.0.0.zip`.
+1. Download `WildMeter-1.0.1.zip`.
 2. Extract the `WildMeter` folder into `World of Warcraft/_retail_/Interface/AddOns/` (or your Forever AddOns folder).
 3. Restart the game or type `/reload`.
 
@@ -75,8 +75,8 @@ WoW Forever marks damage meter and threat values as secret during combat. WildMe
 ## Links
 
 - Addon folder: [`WildMeter/`](WildMeter/)
-- Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0
-- Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip
+- Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.1
+- Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.1/WildMeter-1.0.1.zip
 - Research notes on Blizzard's damage meter and Forever secret rules: [`docs/research/BLIZZARD-DAMAGE-METER.md`](docs/research/BLIZZARD-DAMAGE-METER.md)
 - Old imported WildMeter 0.1.0 code from WildSpark (reference only, not the new addon): [`archive/imported-wildmeter-0.1.0`](archive/imported-wildmeter-0.1.0)
 

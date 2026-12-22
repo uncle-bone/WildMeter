@@ -1,7 +1,7 @@
 local ADDON_NAME, WM = ...
 _G.WildMeter = WM
 
-WM.VERSION = "1.0.0"
+WM.VERSION = "1.0.1"
 
 -- Values from Enum.DamageMeterType (Forever 1.60.1). The fallback numbers match the docs.
 local DMType = (Enum and Enum.DamageMeterType) or {}
@@ -60,12 +60,12 @@ WM.THEME = {
 }
 
 WM.MEDIA = {
-    bar = "Interface\\AddOns\\WildMeter\\Media\\bar",
-    rowbg = "Interface\\AddOns\\WildMeter\\Media\\rowbg",
-    iconType = "Interface\\AddOns\\WildMeter\\Media\\icon_type",
-    iconSession = "Interface\\AddOns\\WildMeter\\Media\\icon_session",
-    iconReset = "Interface\\AddOns\\WildMeter\\Media\\icon_reset",
-    iconClose = "Interface\\AddOns\\WildMeter\\Media\\icon_close",
+    bar = "Interface\\AddOns\\WildMeter\\Media\\bar.tga",
+    rowbg = "Interface\\AddOns\\WildMeter\\Media\\rowbg.tga",
+    iconType = "Interface\\AddOns\\WildMeter\\Media\\icon_type.tga",
+    iconSession = "Interface\\AddOns\\WildMeter\\Media\\icon_session.tga",
+    iconReset = "Interface\\AddOns\\WildMeter\\Media\\icon_reset.tga",
+    iconClose = "Interface\\AddOns\\WildMeter\\Media\\icon_close.tga",
 }
 
 -------------------------------------------------------------------------------
@@ -163,7 +163,7 @@ local QUESTION_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 function WM.SetClassIcon(texture, classFile)
     if not WM.IsSecret(classFile) and type(classFile) == "string" and classFile ~= "" then
-        if type(GetClassAtlas) == "function" then
+        if type(GetClassAtlas) == "function" and type(texture.SetAtlas) == "function" then
             local atlas = GetClassAtlas(classFile)
             if atlas then
                 texture:SetAtlas(atlas)
@@ -181,8 +181,61 @@ end
 
 local function ApplyFont(fontString, size)
     fontString:SetFont(WM.THEME.font, size)
-    fontString:SetShadowColor(0, 0, 0, 0.9)
-    fontString:SetShadowOffset(1, -1)
+    if type(fontString.SetShadowColor) == "function" then
+        fontString:SetShadowColor(0, 0, 0, 0.9)
+    end
+    if type(fontString.SetShadowOffset) == "function" then
+        fontString:SetShadowOffset(1, -1)
+    end
+end
+
+local function NoWrap(fontString)
+    if type(fontString.SetWordWrap) == "function" then
+        fontString:SetWordWrap(false)
+    end
+end
+
+-- Uses the native backdrop when the client has it, else plain textures.
+function WM.ApplyWindowBackdrop(frame, r, g, b, a, br, bg, bb, ba)
+    if type(frame.SetBackdrop) == "function" then
+        frame:SetBackdrop({ bgFile = WM.THEME.white, edgeFile = WM.THEME.white, edgeSize = 1 })
+        if type(frame.SetBackdropColor) == "function" then
+            frame:SetBackdropColor(r, g, b, a)
+        end
+        if type(frame.SetBackdropBorderColor) == "function" then
+            frame:SetBackdropBorderColor(br or 1, bg or 1, bb or 1, ba or 0.16)
+        end
+        return
+    end
+    local er, eg, eb, ea = br or 1, bg or 1, bb or 1, ba or 0.16
+    local bgTex = frame:CreateTexture(nil, "BACKGROUND")
+    bgTex:SetAllPoints()
+    bgTex:SetTexture(WM.THEME.white)
+    bgTex:SetVertexColor(r, g, b, a)
+    local top = frame:CreateTexture(nil, "BORDER")
+    top:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+    top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+    top:SetHeight(1)
+    top:SetTexture(WM.THEME.white)
+    top:SetVertexColor(er, eg, eb, ea)
+    local bottom = frame:CreateTexture(nil, "BORDER")
+    bottom:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
+    bottom:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    bottom:SetHeight(1)
+    bottom:SetTexture(WM.THEME.white)
+    bottom:SetVertexColor(er, eg, eb, ea)
+    local left = frame:CreateTexture(nil, "BORDER")
+    left:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+    left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
+    left:SetWidth(1)
+    left:SetTexture(WM.THEME.white)
+    left:SetVertexColor(er, eg, eb, ea)
+    local right = frame:CreateTexture(nil, "BORDER")
+    right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+    right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    right:SetWidth(1)
+    right:SetTexture(WM.THEME.white)
+    right:SetVertexColor(er, eg, eb, ea)
 end
 
 function WM.CreateIconButton(parent, texturePath, size)
@@ -242,12 +295,20 @@ function WM.CreateWindow(name, db, titleText)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
-    frame:SetResizable(true)
-    frame:SetMinResize(220, 120)
-    frame:SetMaxResize(720, 800)
-    frame:SetBackdrop({ bgFile = WM.THEME.white, edgeFile = WM.THEME.white, edgeSize = 1 })
-    frame:SetBackdropColor(WM.THEME.bg[1], WM.THEME.bg[2], WM.THEME.bg[3], WM.THEME.bg[4])
-    frame:SetBackdropBorderColor(WM.THEME.border[1], WM.THEME.border[2], WM.THEME.border[3], WM.THEME.border[4])
+    if type(frame.SetResizable) == "function" then
+        frame:SetResizable(true)
+    end
+    if type(frame.SetResizeBounds) == "function" then
+        frame:SetResizeBounds(220, 120, 720, 800)
+    else
+        if type(frame.SetMinResize) == "function" then
+            frame:SetMinResize(220, 120)
+        end
+        if type(frame.SetMaxResize) == "function" then
+            frame:SetMaxResize(720, 800)
+        end
+    end
+    WM.ApplyWindowBackdrop(frame, WM.THEME.bg[1], WM.THEME.bg[2], WM.THEME.bg[3], WM.THEME.bg[4], WM.THEME.border[1], WM.THEME.border[2], WM.THEME.border[3], WM.THEME.border[4])
     frame:EnableMouse(true)
     frame:Hide()
 
@@ -282,13 +343,13 @@ function WM.CreateWindow(name, db, titleText)
     title:SetText(titleText or "")
     title:SetJustifyH("LEFT")
     title:SetPoint("LEFT", header, "LEFT", 8, 0)
-    title:SetWordWrap(false)
+    NoWrap(title)
 
     local info = header:CreateFontString(nil, "OVERLAY")
     ApplyFont(info, WM.THEME.fontHeader)
     info:SetTextColor(1, 0.82, 0, 1)
     info:SetJustifyH("RIGHT")
-    info:SetWordWrap(false)
+    NoWrap(info)
 
     local timer = header:CreateFontString(nil, "OVERLAY")
     ApplyFont(timer, WM.THEME.fontHeader)
@@ -300,10 +361,8 @@ function WM.CreateWindow(name, db, titleText)
     info:SetPoint("RIGHT", closeBtn, "LEFT", -6, 0)
 
     local status = body:CreateFontString(nil, "OVERLAY")
-    status:SetFont(WM.THEME.font, WM.THEME.fontRow)
+    ApplyFont(status, WM.THEME.fontRow)
     status:SetTextColor(0.85, 0.85, 0.85, 1)
-    status:SetShadowColor(0, 0, 0, 0.9)
-    status:SetShadowOffset(1, -1)
     status:SetPoint("CENTER", body, "CENTER", 0, 0)
     status:SetJustifyH("CENTER")
     status:Hide()
@@ -429,7 +488,7 @@ function WM.CreateRow(parent, withMouse)
     ApplyFont(name, WM.THEME.fontRow)
     name:SetTextColor(1, 1, 1, 1)
     name:SetJustifyH("LEFT")
-    name:SetWordWrap(false)
+    NoWrap(name)
     name:SetPoint("LEFT", bar, "LEFT", 4, 0)
     row.name = name
 
@@ -437,7 +496,7 @@ function WM.CreateRow(parent, withMouse)
     ApplyFont(value, WM.THEME.fontRow)
     value:SetTextColor(1, 1, 1, 1)
     value:SetJustifyH("RIGHT")
-    value:SetWordWrap(false)
+    NoWrap(value)
     value:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
     row.value = value
 
@@ -467,9 +526,7 @@ function WM.ShowMenu(anchor, items, width)
         menu = CreateFrame("Frame", "WildMeterMenu", UIParent, "BackdropTemplate")
         menu:SetFrameStrata("DIALOG")
         menu:SetFrameLevel(50)
-        menu:SetBackdrop({ bgFile = WM.THEME.white, edgeFile = WM.THEME.white, edgeSize = 1 })
-        menu:SetBackdropColor(0.10, 0.10, 0.11, 0.96)
-        menu:SetBackdropBorderColor(1, 1, 1, 0.2)
+        WM.ApplyWindowBackdrop(menu, 0.10, 0.10, 0.11, 0.96, 1, 1, 1, 0.2)
         menu.rows = {}
         menu:Hide()
         WM.menu = menu

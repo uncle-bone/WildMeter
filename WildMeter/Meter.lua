@@ -628,13 +628,30 @@ function WM.Breakdown:UpdateTitle()
     self.win.title:SetText("Spells - " .. name)
 end
 
+local function GetSpellIcon(spellID)
+    if type(C_Spell) == "table" and type(C_Spell.GetSpellTexture) == "function" then
+        return C_Spell.GetSpellTexture(spellID)
+    end
+    if type(GetSpellTexture) == "function" then
+        return GetSpellTexture(spellID)
+    end
+    return nil
+end
+
+local function GetSpellNameSafe(spellID)
+    if type(C_Spell) == "table" and type(C_Spell.GetSpellName) == "function" then
+        return C_Spell.GetSpellName(spellID)
+    end
+    if type(GetSpellInfo) == "function" then
+        return GetSpellInfo(spellID)
+    end
+    return nil
+end
+
 function WM.Breakdown:FillRow(row, rank, spell, data, meterType)
     local spellID = spell.spellID
     if type(spellID) == "number" then
-        local icon
-        if type(C_Spell) == "table" and type(C_Spell.GetSpellTexture) == "function" then
-            icon = C_Spell.GetSpellTexture(spellID)
-        end
+        local icon = GetSpellIcon(spellID)
         if icon then
             row.icon:SetTexture(icon)
             row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -655,8 +672,8 @@ function WM.Breakdown:FillRow(row, rank, spell, data, meterType)
     row.bar:SetStatusBarColor(r, g, b, 1)
 
     local spellName = ""
-    if type(spellID) == "number" and type(C_Spell) == "table" and type(C_Spell.GetSpellName) == "function" then
-        spellName = C_Spell.GetSpellName(spellID)
+    if type(spellID) == "number" then
+        spellName = GetSpellNameSafe(spellID) or ""
         if type(spellName) ~= "string" then
             spellName = ""
         end
@@ -710,7 +727,13 @@ function WM.Breakdown:Layout()
             if type(r.spellID) == "number" and GameTooltip then
                 GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
                 GameTooltip:ClearLines()
-                GameTooltip:SetSpellByID(r.spellID, false)
+                if type(GameTooltip.SetSpellByID) == "function" then
+                    GameTooltip:SetSpellByID(r.spellID, false)
+                elseif type(GameTooltip.SetHyperlink) == "function" then
+                    GameTooltip:SetHyperlink("spell:" .. r.spellID)
+                else
+                    GameTooltip:AddLine(GetSpellNameSafe(r.spellID) or ("Spell " .. r.spellID))
+                end
                 GameTooltip:Show()
             end
         end)
