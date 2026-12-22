@@ -1,10 +1,20 @@
 # WildMeter
 
-WildMeter is a live damage meter and threat meter for World of Warcraft Forever (interface 16001).
+> **[Download WildMeter 1.0.0 - Latest Stable](https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip)** ([release notes](https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0))
 
-It uses Blizzard's damage meter API (`C_DamageMeter`) instead of the combat log, so it shows live data during combat instead of hiding it.
+**Latest stable release: WildMeter 1.0.0 for World of Warcraft Forever (interface 16001).** The package contains one install folder, `WildMeter`.
 
-**[Download WildMeter 1.0.0](https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip)** · [All releases](https://github.com/uncle-bone/WildMeter/releases)
+WildMeter is a live damage meter and threat meter for World of Warcraft Forever (interface 16001). It uses Blizzard's damage meter API (`C_DamageMeter`) instead of the combat log, so it shows live data during combat instead of hiding it.
+
+## Downloads
+
+Install the `WildMeter` folder from the ZIP into your `Interface/AddOns` folder. Do not install the ZIP file itself.
+
+Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0
+
+Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip
+
+All releases: https://github.com/uncle-bone/WildMeter/releases
 
 ## What it does
 
@@ -64,6 +74,9 @@ WoW Forever marks damage meter and threat values as secret during combat. WildMe
 
 ## Links
 
+- Addon folder: [`WildMeter/`](WildMeter/)
+- Release: https://github.com/uncle-bone/WildMeter/releases/tag/v1.0.0
+- Download: https://github.com/uncle-bone/WildMeter/releases/download/v1.0.0/WildMeter-1.0.0.zip
 - Research notes on Blizzard's damage meter and Forever secret rules: [`docs/research/BLIZZARD-DAMAGE-METER.md`](docs/research/BLIZZARD-DAMAGE-METER.md)
 - Old imported WildMeter 0.1.0 code from WildSpark (reference only, not the new addon): [`archive/imported-wildmeter-0.1.0`](archive/imported-wildmeter-0.1.0)
 
